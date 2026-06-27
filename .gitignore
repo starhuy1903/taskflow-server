@@ -1,0 +1,22 @@
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.logs
+.DS_Store
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.project
+*.classpath
+*.factorypath
+
+# Spring Boot
+spring-shell.log
+application-local.yml
