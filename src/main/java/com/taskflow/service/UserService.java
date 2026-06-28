@@ -39,6 +39,5 @@ public class UserService {
         user.setAvatarUrl(avatarUrl);
 
         return userMapper.toResponse(userRepository.save(user));
-
     }
 }
