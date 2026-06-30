@@ -22,7 +22,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return userRepository.findByEmail(email)
                 .map(u -> new User(
                         u.getEmail(),
-                        u.getPasswordHash(),
+                        u.getPasswordHash() != null ? u.getPasswordHash() : "",
                         List.of(new SimpleGrantedAuthority("ROLE_USER"))))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
     }
