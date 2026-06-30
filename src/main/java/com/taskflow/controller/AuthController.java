@@ -4,6 +4,7 @@ import com.taskflow.dto.request.LoginRequest;
 import com.taskflow.dto.request.RefreshTokenRequest;
 import com.taskflow.dto.request.RegisterRequest;
 import com.taskflow.dto.response.AuthResponse;
+import com.taskflow.dto.response.UserResponse;
 import com.taskflow.security.CurrentUserResolver;
 import com.taskflow.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Tag(name = "Auth")
 public class AuthController {
-
     private final AuthService authService;
     private final CurrentUserResolver currentUser;
 
@@ -47,5 +47,11 @@ public class AuthController {
     @Operation(summary = "Logout and revoke refresh tokens", security = @SecurityRequirement(name = "bearerAuth"))
     public void logout() {
         authService.logout(currentUser.currentUserEmail());
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "Get current authenticated user", security = @SecurityRequirement(name = "bearerAuth"))
+    public UserResponse me() {
+        return authService.getMe(currentUser.currentUserEmail());
     }
 }

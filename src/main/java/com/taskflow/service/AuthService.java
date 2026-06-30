@@ -85,6 +85,13 @@ public class AuthService {
                 refreshTokenRepository.revokeAllByUserId(user.getId()));
     }
 
+    @Transactional
+    public UserResponse getMe(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        return userMapper.toResponse(user);
+    }
+
     private AuthResponse issueTokens(User user) {
         String accessToken = jwtService.generateAccessToken(user.getId(), user.getEmail());
         String rawRefreshToken = jwtService.generateRefreshToken(user.getId(), user.getEmail());
