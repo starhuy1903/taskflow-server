@@ -1,8 +1,6 @@
 package com.taskflow.controller;
 
-import com.taskflow.dto.request.LoginRequest;
-import com.taskflow.dto.request.RefreshTokenRequest;
-import com.taskflow.dto.request.RegisterRequest;
+import com.taskflow.dto.request.*;
 import com.taskflow.dto.response.AuthResponse;
 import com.taskflow.dto.response.UserResponse;
 import com.taskflow.security.CurrentUserResolver;
@@ -47,6 +45,20 @@ public class AuthController {
     @Operation(summary = "Logout and revoke refresh tokens", security = @SecurityRequirement(name = "bearerAuth"))
     public void logout() {
         authService.logout(currentUser.currentUserEmail());
+    }
+
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Request a password reset email")
+    public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.forgotPassword(request.email());
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Reset password using a valid token")
+    public void resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request.token(), request.newPassword());
     }
 
     @GetMapping("/me")

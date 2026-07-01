@@ -5,11 +5,15 @@ import com.taskflow.dto.request.RefreshTokenRequest;
 import com.taskflow.dto.request.RegisterRequest;
 import com.taskflow.dto.response.AuthResponse;
 import com.taskflow.dto.response.UserResponse;
+import com.taskflow.entity.AuthProvider;
+import com.taskflow.entity.PasswordResetToken;
 import com.taskflow.entity.RefreshToken;
 import com.taskflow.entity.User;
+import com.taskflow.exception.BadRequestException;
 import com.taskflow.exception.ConflictException;
 import com.taskflow.exception.ResourceNotFoundException;
 import com.taskflow.mapper.UserMapper;
+import com.taskflow.repository.PasswordResetTokenRepository;
 import com.taskflow.repository.RefreshTokenRepository;
 import com.taskflow.repository.UserRepository;
 import com.taskflow.security.JwtService;
@@ -33,9 +37,14 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final UserMapper userMapper;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailService emailService;
 
     @Value("${jwt.refresh-expiry-ms:604800000}")
     private long refreshExpiryMs;
+
+    @Value("${app.reset-token-expiry-ms:3600000}")
+    private long resetTokenExpiryMs;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -83,6 +92,43 @@ public class AuthService {
     public void logout(String userEmail) {
         userRepository.findByEmail(userEmail).ifPresent(user ->
                 refreshTokenRepository.revokeAllByUserId(user.getId()));
+    }
+
+    @Transactional
+    public void forgotPassword(String email) {
+        userRepository.findByEmail(email).ifPresent(user -> {
+            if (user.getProvider() != AuthProvider.LOCAL) return;
+
+            passwordResetTokenRepository.deleteAllByUserId(user.getId());
+
+            PasswordResetToken prt = PasswordResetToken.builder()
+                    .token(java.util.UUID.randomUUID().toString())
+                    .user(user)
+                    .expiresAt(Instant.now().plusMillis(resetTokenExpiryMs))
+                    .build();
+            passwordResetTokenRepository.save(prt);
+
+            emailService.sendPasswordResetEmail(user.getEmail(), prt.getToken());
+        });
+    }
+
+    @Transactional
+    public void resetPassword(String token, String newPassword) {
+        PasswordResetToken prt = passwordResetTokenRepository.findByToken(token)
+                .orElseThrow(() -> new ResourceNotFoundException("Reset token not found"));
+
+        if (prt.isUsed() || prt.getExpiresAt().isBefore(Instant.now())) {
+            throw new BadRequestException("Token expired or already used");
+        }
+
+        User user = prt.getUser();
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        prt.setUsed(true);
+        passwordResetTokenRepository.save(prt);
+
+        refreshTokenRepository.revokeAllByUserId(user.getId());
     }
 
     @Transactional
