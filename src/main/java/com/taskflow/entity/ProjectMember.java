@@ -8,7 +8,11 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "project_members")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @IdClass(ProjectMemberId.class)
 public class ProjectMember {
 

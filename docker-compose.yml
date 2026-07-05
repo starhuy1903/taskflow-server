@@ -36,3 +36,6 @@ services:
 
 volumes:
   postgres_data:
+    name: taskflow_postgres_data
+    external: true
+
