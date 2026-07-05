@@ -1,5 +1,3 @@
--- Enable pgcrypto for gen_random_uuid() on older Postgres versions (no-op on 13+)
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE users (
     id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),

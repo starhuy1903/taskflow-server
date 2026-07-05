@@ -1,8 +1,16 @@
+# Base image — always be specific about the tag
 FROM eclipse-temurin:21-jdk-alpine AS build
+# Set working directory inside the container
 WORKDIR /app
+RUN apk add --no-cache maven
+
+# Copy dependency files FIRST (layer cache optimization)
 COPY pom.xml .
+# Install deps — this layer is cached as long as package.json doesn't change
+RUN mvn dependency:go-offline -q
+
 COPY src ./src
-RUN apk add --no-cache maven && mvn -q package -DskipTests
+RUN mvn -q package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
