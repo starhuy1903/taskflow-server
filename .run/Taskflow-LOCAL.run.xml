@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Taskflow-LOCAL" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="taskflow" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.taskflow.TaskflowApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
