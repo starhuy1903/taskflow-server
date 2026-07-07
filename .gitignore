@@ -19,8 +19,10 @@ target/
 
 # Spring Boot
 spring-shell.log
-application-local.yml
 src/main/resources/application.yml
+src/main/resources/application-*.yml
+!src/main/resources/application-test.yml
+!src/main/resources/*.yml.example
 
 # Environment variables
 .env
