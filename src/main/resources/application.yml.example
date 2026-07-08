@@ -55,6 +55,12 @@ jwt:
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
 
+rate-limit:
+  enabled: ${RATE_LIMIT_ENABLED:true}
+  auth:
+    capacity: ${RATE_LIMIT_AUTH_CAPACITY:10}
+    refill-period-seconds: ${RATE_LIMIT_AUTH_REFILL_SECONDS:60}
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
